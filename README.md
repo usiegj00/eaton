@@ -77,6 +77,7 @@ All commands support these options:
 | `eaton outlets` | Get per-outlet power consumption |
 | `eaton branches` | Get per-branch power distribution |
 | `eaton detailed` | Get detailed power metrics |
+| `eaton outlet ID [on\|off\|reboot]` | Show one outlet's switch state, or switch it |
 
 ### Output Filtering
 
@@ -201,6 +202,10 @@ detailed = client.detailed
 puts "Power Factor: #{detailed[:overall][:power_factor]}"
 puts "Frequency: #{detailed[:overall][:frequency]} Hz"
 
+# Switch one outlet (refused unless the outlet reports switchable: true)
+client.outlet_state(3)    # => { id: "3", switched_on: true, switchable: true, reboot_period: 10 }
+client.outlet_reboot(3)   # off, then on again after reboot_period seconds
+
 # Clean up
 client.logout
 ```
@@ -212,6 +217,7 @@ The gem interfaces with these REST API endpoints:
 - `/powerDistributions/1` - PDU device information
 - `/powerDistributions/1/inputs/1` - Overall power input
 - `/powerDistributions/1/outlets/{id}` - Individual outlet data
+- `/powerDistributions/1/outlets/{id}/actions/{switchOn,switchOff,reboot}` - Outlet switching (POST)
 - `/powerDistributions/1/branches/{id}` - Branch distribution data
 
 ## Supported Devices

@@ -105,5 +105,35 @@ module Eaton
         nominal_voltage: data.dig("specifications", "voltage", "nominal")
       }
     end
+
+    # Switch state of one outlet. reboot_period is how many seconds #outlet_reboot
+    # holds the outlet off; it is a PDU setting, not a request parameter.
+    def outlet_state(id)
+      data = get(outlet_path(id))
+
+      {
+        id: data["id"],
+        switched_on: data.dig("status", "switchedOn"),
+        switchable: data.dig("specifications", "switchable"),
+        reboot_period: data.dig("settings", "rebootPeriod")
+      }
+    end
+
+    def outlet_switch_on(id) = outlet_action(id, "switchOn")
+
+    def outlet_switch_off(id) = outlet_action(id, "switchOff")
+
+    def outlet_reboot(id) = outlet_action(id, "reboot")
+
+    private
+
+    def outlet_path(id) = "/powerDistributions/1/outlets/#{Integer(id)}"
+
+    # Refuses unless the outlet itself reports switchable: true.
+    def outlet_action(id, action)
+      raise ArgumentError, "outlet #{id} is not switchable" unless outlet_state(id)[:switchable] == true
+
+      post("#{outlet_path(id)}/actions/#{action}")
+    end
   end
 end

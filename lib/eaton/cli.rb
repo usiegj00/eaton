@@ -65,6 +65,21 @@ module Eaton
       end
     end
 
+    OUTLET_ACTIONS = { "on" => :outlet_switch_on, "off" => :outlet_switch_off, "reboot" => :outlet_reboot }.freeze
+
+    desc "outlet ID [on|off|reboot]", "Show one outlet's switch state, or switch it"
+    def outlet(id, action = nil)
+      error("Unknown action: #{action} (use on, off or reboot)") if action && !OUTLET_ACTIONS.key?(action)
+
+      with_client do |client|
+        next output_result("Outlet #{id}", client.outlet_state(id)) unless action
+
+        # The PDU switches after a delay, so a state read now can still show the old state.
+        client.public_send(OUTLET_ACTIONS[action], id)
+        output_result("Outlet #{id}", { action: action, status: "requested" })
+      end
+    end
+
     desc "auth", "Test authentication with the PDU"
     def auth
       with_client do |client|
